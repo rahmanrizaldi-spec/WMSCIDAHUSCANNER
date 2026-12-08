@@ -213,9 +213,12 @@
 <script>
 (function () {
   const params = new URLSearchParams(window.location.search);
-  const target = params.get('target');
+  // Jika dibuka langsung untuk tes, gunakan mode preview dengan target serial.
+  // Saat dipanggil dari WMS, parameter target dan callback tetap digunakan.
+  const target = params.get('target') || 'serial';
   const callback = params.get('callback');
   const serial = params.get('serial') || '';
+  const previewMode = !callback;
 
   const targetLabel = document.getElementById('targetLabel');
   const statusEl = document.getElementById('status');
@@ -276,6 +279,13 @@
     resultValueEl.textContent = cleanValue;
     setStatus('Scan berhasil. Mengembalikan hasil ke WMS...');
 
+    if (!callback) {
+      setStatus('Mode tes: hasil scan ditampilkan di halaman ini, belum dikirim ke WMS.');
+      backBtn.style.display = 'block';
+      finished = false;
+      return;
+    }
+
     if (!validCallbackUrl(callback)) {
       setStatus('');
       document.getElementById('reader').innerHTML =
@@ -327,7 +337,7 @@
       return;
     }
 
-    if (!callback || !validCallbackUrl(callback)) {
+    if (callback && !validCallbackUrl(callback)) {
       showError('URL kembali ke WMS tidak valid.');
       return;
     }
