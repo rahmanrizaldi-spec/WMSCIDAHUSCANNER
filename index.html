@@ -213,12 +213,9 @@
 <script>
 (function () {
   const params = new URLSearchParams(window.location.search);
-  // Jika dibuka langsung untuk tes, gunakan mode preview dengan target serial.
-  // Saat dipanggil dari WMS, parameter target dan callback tetap digunakan.
-  const target = params.get('target') || 'serial';
+  const target = params.get('target');
   const callback = params.get('callback');
   const serial = params.get('serial') || '';
-  const previewMode = !callback;
 
   const targetLabel = document.getElementById('targetLabel');
   const statusEl = document.getElementById('status');
@@ -239,6 +236,8 @@
     targetLabel.textContent = 'Cek Rak / Lokasi';
   } else if (target === 'adjustment') {
     targetLabel.textContent = 'Adjustment - Serial / Lokasi';
+  } else if (target === 'manifest') {
+    targetLabel.textContent = 'QR Manifest Loading';
   } else {
     targetLabel.textContent = 'Tidak diketahui';
   }
@@ -278,13 +277,6 @@
     resultEl.style.display = 'block';
     resultValueEl.textContent = cleanValue;
     setStatus('Scan berhasil. Mengembalikan hasil ke WMS...');
-
-    if (!callback) {
-      setStatus('Mode tes: hasil scan ditampilkan di halaman ini, belum dikirim ke WMS.');
-      backBtn.style.display = 'block';
-      finished = false;
-      return;
-    }
 
     if (!validCallbackUrl(callback)) {
       setStatus('');
@@ -332,12 +324,12 @@
   }
 
   function startScanner() {
-    if (!target || (target !== 'serial' && target !== 'location' && target !== 'picking' && target !== 'rack' && target !== 'adjustment')) {
+    if (!target || (target !== 'serial' && target !== 'location' && target !== 'picking' && target !== 'rack' && target !== 'adjustment' && target !== 'manifest')) {
       showError('Target scanner tidak valid.');
       return;
     }
 
-    if (callback && !validCallbackUrl(callback)) {
+    if (!callback || !validCallbackUrl(callback)) {
       showError('URL kembali ke WMS tidak valid.');
       return;
     }
